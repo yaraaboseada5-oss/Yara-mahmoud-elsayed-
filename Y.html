@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محلل درجات الطلاب المتعثرين</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Tahoma, Arial, sans-serif;
+    background: #eef2f7;
+    margin: 0;
+    padding: 30px 15px;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px #00000015;
+}
+
+h1 {
+    text-align: center;
+    color: #17365d;
+    margin-bottom: 30px;
+}
+
+h2 {
+    color: #17365d;
+    font-size: 20px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+button {
+    background: #17365d;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    width: 100%;
+}
+
+button:hover {
+    background: #24558c;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    text-align: center;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 12px;
+}
+
+th {
+    background: #17365d;
+    color: white;
+}
+
+tr:nth-child(even) {
+    background: #f2f5f9;
+}
+
+.result {
+    margin-top: 30px;
+}
+
+.success {
+    color: green;
+    font-weight: bold;
+}
+
+.warning {
+    color: #d97706;
+    font-weight: bold;
+}
+
+@media(max-width: 600px) {
+    .container {
+        padding: 15px;
+    }
+
+    th, td {
+        padding: 8px 4px;
+        font-size: 13px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>محلل درجات الطلاب المتعثرين</h1>
+
+<h2>إضافة بيانات الطالب</h2>
+
+<div class="form-group">
+<label>رقم الطالب (ID)</label>
+<input type="number" id="studentId"
+placeholder="أدخل رقم الطالب">
+</div>
+
+<div class="form-group">
+<label>متوسط الدرجات (Average)</label>
+<input type="number" id="average"
+placeholder="أدخل متوسط الدرجات"
+min="0" max="100" step="any">
+</div>
+
+<button onclick="addStudent()">إضافة الطالب</button>
+
+<h2>قائمة الطلاب</h2>
+
+<table>
+<thead>
+<tr>
+<th>رقم الطالب</th>
+<th>متوسط الدرجات</th>
+</tr>
+</thead>
+<tbody id="studentTable">
+</tbody>
+</table>
+
+<div class="result">
+
+<h2>نتائج الطلاب المتعثرين</h2>
+
+<table>
+<thead>
+<tr>
+<th>رقم الطالب</th>
+<th>المتوسط الأصلي</th>
+<th>بعد إضافة الرأفة</th>
+</tr>
+</thead>
+
+<tbody id="resultTable">
+</tbody>
+</table>
+
+</div>
+</div>
+
+<script>
+
+let students = [];
+
+function addStudent() {
+
+    let id = document.getElementById("studentId").value;
+    let average = document.getElementById("average").value;
+
+    if (id === "" || average === "") {
+        alert("من فضلك أدخل جميع البيانات");
+        return;
+    }
+
+    average = Number(average);
+
+    if (!Number.isFinite(average) ||
+        average < 0 || average > 100) {
+        alert("أدخل متوسطًا صحيحًا من 0 إلى 100");
+        return;
+    }
+
+    if (students.some(student => student.id === id)) {
+        alert("رقم الطالب موجود بالفعل");
+        return;
+    }
+
+    students.push({
+        id: id,
+        average: average
+    });
+
+    displayStudents();
+    displayResults();
+
+    document.getElementById("studentId").value = "";
+    document.getElementById("average").value = "";
+}
+
+function displayStudents() {
+
+    let table = document.getElementById("studentTable");
+
+    table.innerHTML = "";
+
+    students.forEach(student => {
+
+        table.innerHTML += `
+        <tr>
+            <td>${student.id}</td>
+            <td>${student.average}</td>
+        </tr>
+        `;
+
+    });
+}
+
+function displayResults() {
+
+    let resultTable = document.getElementById("resultTable");
+
+    resultTable.innerHTML = "";
+
+    let strugglingStudents = students.filter(student =>
+        student.average >= 40 && student.average <= 49
+    );
+
+    strugglingStudents.forEach(student => {
+
+        let newAverage = Math.min(student.average + 5, 50);
+
+        resultTable.innerHTML += `
+        <tr>
+            <td>${student.id}</td>
+            <td>${student.average}</td>
+            <td class="success">${newAverage}</td>
+        </tr>
+        `;
+
+    });
+
+    if (strugglingStudents.length === 0) {
+        resultTable.innerHTML = `
+        <tr>
+            <td colspan="3">لا يوجد طلاب متعثرون</td>
+        </tr>
+        `;
+    }
+}
+
+</script>
+
+</body>
+</html>
